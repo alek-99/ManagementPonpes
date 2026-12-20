@@ -1,6 +1,7 @@
 
 import "server-only";
-
+import pool from "@/lib/db";
+import { RowDataPacket } from "mysql2";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -55,35 +56,61 @@ export async function createSession(user: SessionUser) {
   });
 }
 
+interface CurrentUserRow extends RowDataPacket {
+  id: number;
+  nama_pengguna: string;
+  nama_lengkap: string;
+  peran: UserRole;
+  aktif: number;
+}
+
 export async function getSession(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
-
   const token = cookieStore.get(COOKIE_NAME)?.value;
 
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, secretKey, {
-      algorithms: ["HS256"],
-    });
+    const { payload } = await jwtVerify(token, secretKey);
+
+    if (typeof payload.id !== "number") {
+      throw new Error("Invalid session");
+    }
+
+    // Ambil data terbaru dari MySQL
+    const [rows] = await pool.execute<CurrentUserRow[]>(
+      `SELECT
+        id,
+        nama_pengguna,
+        nama_lengkap,
+        peran,
+        aktif
+       FROM pengguna
+       WHERE id = ?
+       LIMIT 1`,
+      [payload.id]
+    );
+
+    const user = rows[0];
 
     if (
-      typeof payload.id !== "number" ||
-      !Number.isInteger(payload.id) ||
-      typeof payload.nama_pengguna !== "string" ||
-      typeof payload.nama_lengkap !== "string" ||
-      !isValidRole(payload.peran)
+      !user ||
+      user.aktif !== 1 ||
+      !["admin", "pimpinan", "santri"].includes(user.peran)
     ) {
+      cookieStore.delete(COOKIE_NAME);
       return null;
     }
 
     return {
-      id: payload.id,
-      nama_pengguna: payload.nama_pengguna,
-      nama_lengkap: payload.nama_lengkap,
-      peran: payload.peran,
+      id: user.id,
+      nama_pengguna: user.nama_pengguna,
+      nama_lengkap: user.nama_lengkap,
+      peran: user.peran,
     };
+
   } catch {
+    cookieStore.delete(COOKIE_NAME);
     return null;
   }
 }

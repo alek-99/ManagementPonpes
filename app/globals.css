@@ -1,26 +1,362 @@
-@import "tailwindcss";
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+@import "admin-lte/dist/css/adminlte.min.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ponpes-green: #16a34a;
+  --ponpes-green-dark: #15803d;
+  --ponpes-green-soft: #f0fdf4;
+  --ponpes-green-border: #bbf7d0;
+  --ponpes-bg: #f1f5f9;
+  --ponpes-header-h: 57px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* =========================================================
+   SIDEBAR LIGHT + FIXED + SCROLL SENDIRI
+   ========================================================= */
+.ponpes-sidebar {
+  background-color: #ffffff !important;
+  border-right: 1px solid #e5e7eb !important;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden; /* scroll hanya di .sidebar-wrapper */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.ponpes-brand {
+  flex: 0 0 auto;
+  height: var(--ponpes-header-h);
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.ponpes-brand-text {
+  color: #1e293b;
+  font-size: 17px;
+  letter-spacing: 0.5px;
+}
+
+.ponpes-sidebar .sidebar-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: calc(100vh - var(--ponpes-header-h)) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  overscroll-behavior: contain; /* scroll sidebar tidak "bocor" ke halaman */
+  padding-bottom: 24px;
+}
+
+/* scrollbar tipis */
+.ponpes-sidebar .sidebar-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+.ponpes-sidebar .sidebar-wrapper::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+.ponpes-sidebar .sidebar-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* user panel */
+.ponpes-user-panel {
+  margin: 12px 8px 12px;
+  padding: 0 8px 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.ponpes-user-avatar {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ponpes-green-soft);
+  color: var(--ponpes-green);
+  border: 1px solid var(--ponpes-green-border);
+}
+.ponpes-user-name {
+  color: #1e293b;
+  font-size: 13px;
+}
+.ponpes-user-role {
+  color: #64748b;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  font-weight: 600;
+}
+
+/* header grup menu */
+.ponpes-nav-header {
+  color: #94a3b8 !important;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 18px 16px 7px !important;
+}
+
+/* link menu */
+.ponpes-sidebar .ponpes-link {
+  border-radius: 8px;
+  margin: 2px 8px;
+  color: #475569 !important;
+  font-weight: 500;
+  background: transparent;
+  transition: all 0.2s ease;
+}
+
+/* =========================================================
+   SIDEBAR BOOTSTRAP 5
+   ========================================================= */
+
+.ponpes-sidebar {
+  background: #fff !important;
+  border-right: 1px solid #e5e7eb !important;
+
+  display: flex;
+  flex-direction: column;
+
+  height: 100vh;
+  max-height: 100vh;
+
+  overflow: hidden;
+}
+
+/* BRAND */
+
+.ponpes-brand {
+  flex: 0 0 auto;
+  height: var(--ponpes-header-h);
+
+  background: #fff !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.ponpes-brand .brand-link {
+  height: 100%;
+}
+
+.ponpes-brand-text {
+  color: #1e293b !important;
+  font-size: 17px;
+  letter-spacing: .5px;
+}
+
+/* SCROLL AREA */
+
+.ponpes-sidebar .sidebar-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  height: calc(100vh - var(--ponpes-header-h)) !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+}
+
+.ponpes-sidebar .sidebar-wrapper::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ponpes-sidebar .sidebar-wrapper::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 20px;
+}
+
+/* USER PROFILE */
+
+.ponpes-user-panel {
+  margin: 12px 8px;
+  padding: 0 8px 12px;
+
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.ponpes-user-avatar {
+  flex: 0 0 40px;
+
+  width: 40px;
+  height: 40px;
+
+  border-radius: 50%;
+
+  background: #f0fdf4;
+  color: #16a34a;
+
+  border: 1px solid #bbf7d0;
+}
+
+.ponpes-user-name {
+  color: #1e293b;
+  font-size: 13px;
+}
+
+.ponpes-user-role {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .8px;
+}
+
+/* GROUP HEADER */
+
+.ponpes-sidebar .ponpes-nav-header {
+  padding: 18px 12px 7px !important;
+
+  color: #94a3b8 !important;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* MENU DEFAULT */
+
+.ponpes-sidebar .sidebar-menu .ponpes-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin: 3px 7px;
+  padding: 10px 12px;
+
+  /* border-radius: 7px; */
+
+  background: transparent !important;
+
+  color: #475569 !important;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  transition:
+    background-color .2s ease,
+    color .2s ease;
+}
+
+/* ICON */
+
+.ponpes-sidebar .ponpes-link .nav-icon {
+  width: 20px;
+  min-width: 20px;
+
+  margin: 0 !important;
+
+  text-align: center;
+
+  font-size: 16px;
+  color: inherit !important;
+}
+
+/* TEXT */
+
+.ponpes-sidebar .ponpes-link p {
+  margin: 0 !important;
+  color: inherit !important;
+}
+
+/* HOVER */
+
+.ponpes-sidebar .sidebar-menu .ponpes-link:hover {
+  background: #007e26 !important;
+  color: #ffffff !important;
+}
+
+/* ACTIVE BOOTSTRAP */
+
+.ponpes-sidebar .sidebar-menu .ponpes-link.active,
+.ponpes-sidebar .sidebar-menu .ponpes-link.active:hover {
+  background: #007427 !important;
+  color: #ffffff !important;
+
+  font-weight: 600;
+
+  box-shadow: 0 3px 8px rgba(22, 163, 74, .18);
+}
+
+/* ACTIVE ICON */
+
+.ponpes-sidebar .sidebar-menu .ponpes-link.active .nav-icon {
+  color: #ffffff !important;
+}
+
+/* ACTIVE TEXT */
+
+.ponpes-sidebar .sidebar-menu .ponpes-link.active p {
+  color: #ffffff !important;
+}
+
+
+/* =========================================================
+   TOPBAR HIJAU + STICKY
+   ========================================================= */
+.ponpes-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  color:black;
+  min-height: var(--ponpes-header-h);
+  background-color: white!important;
+  border-bottom: 0 !important;
+}
+.ponpes-topbar .nav-link,
+.ponpes-topbar .topbar-title {
+  color: #000000 !important;
+  font-family:cursive;
+}
+.ponpes-topbar .dropdown-menu .btn {
+  color: inherit;
+}
+
+/* =========================================================
+   MAIN: HIJAU SETENGAH LAYAR ALA MOBILE APP
+   ========================================================= */
+.ponpes-main {
+  position: relative;
+  background-color: var(--ponpes-bg);
+  min-height: calc(100vh - var(--ponpes-header-h));
+}
+
+.ponpes-main::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40vh;
+  background:#0d9c18;
+  border-bottom-left-radius: 60px;
+  border-bottom-right-radius: 60px;
+  z-index: 0;
+}
+
+.ponpes-main > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* judul & breadcrumb putih di atas hijau */
+.ponpes-main .app-content-header h3,
+.ponpes-main .app-content-header .breadcrumb-item,
+.ponpes-main .app-content-header .breadcrumb-item a,
+.ponpes-main .app-content-header .breadcrumb-item.active,
+.ponpes-main .app-content-header .breadcrumb-item + .breadcrumb-item::before {
+  color: #ffffff !important;
+}
+
+/* card gaya mobile app */
+.ponpes-main .app-content .card {
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 768px) {
+  .ponpes-main::before {
+    height: 40vh;
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

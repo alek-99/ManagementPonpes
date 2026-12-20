@@ -10,6 +10,7 @@
     "seed:admin": "tsx scripts/seed-admin.ts"
   },
   "dependencies": {
+    "admin-lte": "^4.10.5",
     "bcryptjs": "^3.0.3",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2",

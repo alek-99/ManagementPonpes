@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
+import "admin-lte/dist/css/adminlte.min.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Sistem Manajemen Pondok Pesantren",
