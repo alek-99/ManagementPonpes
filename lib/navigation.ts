@@ -62,24 +62,29 @@ export const navigation: Record<UserRole, RoleNavigation> = {
       {
         title: "KEUANGAN",
         items: [
+            {
+                label :"Keuangan",
+                href : "/admin/keuangan",
+                icon : "bi-cash-coin"
+            },
           {
             label: "Jenis Pembayaran",
-            href: "/admin/jenis-pembayaran",
+            href: "/admin/keuangan/jenis-pembayaran",
             icon: "bi-list-check",
           },
           {
             label: "Tarif Pembayaran",
-            href: "/admin/tarif-pembayaran",
+            href: "/admin/keuangan/tarif",
             icon: "bi-tags",
           },
           {
             label: "Keringanan Santri",
-            href: "/admin/keringanan",
+            href: "/admin/keuangan/keringanan",
             icon: "bi-percent",
           },
           {
             label: "Tagihan Santri",
-            href: "/admin/tagihan",
+            href: "/admin/keuangan/tagihan",
             icon: "bi-receipt",
           },
           {

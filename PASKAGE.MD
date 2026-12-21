@@ -6,7 +6,7 @@ bootstrap
  bootstrap-icons
  -D tsx @types/bcryptjs
 
-
+pdfkit
  mysql2 
 chart.js 
 react-chartjs-2
