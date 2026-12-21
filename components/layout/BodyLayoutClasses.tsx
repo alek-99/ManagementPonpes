@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const CLASSES = ["layout-fixed", "fixed-header", "sidebar-expand-lg"];
+const CLASSES = ["layout-fixed", "fixed-header", "sidebar-expand-lg", "bg-body-tertiary"];
 
 export default function BodyLayoutClasses() {
   useEffect(() => {

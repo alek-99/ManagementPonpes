@@ -12,63 +12,52 @@ export default function Topbar({ user }: TopbarProps) {
   const nav = navigation[user.peran];
 
   return (
-    <nav className="app-header navbar navbar-expand ponpes-topbar">
+    <nav className="app-header navbar navbar-expand bg-body">
       <div className="container-fluid">
         {/* LEFT */}
         <ul className="navbar-nav">
           <li className="nav-item">
-            <button
-              className="nav-link border-0 bg-transparent"
-              type="button"
+            <a
+              className="nav-link"
               data-lte-toggle="sidebar"
+              href="#"
+              role="button"
               aria-label="Toggle sidebar"
             >
-              <i className="bi bi-list fs-4" />
-            </button>
+              <i className="bi bi-list" />
+            </a>
           </li>
 
-          <li className="nav-item d-none d-sm-flex align-items-center">
-            <span className="topbar-title small">
-              Sistem Manajemen Pondok Pesantren
-            </span>
+          <li className="nav-item d-none d-md-block">
+            <span className="nav-link">Sistem Manajemen Pondok Pesantren</span>
           </li>
         </ul>
 
         {/* RIGHT */}
         <ul className="navbar-nav ms-auto">
-          {/* ROLE */}
-          <li className="nav-item d-none d-md-flex align-items-center me-3">
-            <span className="badge bg-white text-success">
+          <li className="nav-item d-none d-md-flex align-items-center me-2">
+            <span className="badge text-bg-primary">
               {user.peran.toUpperCase()}
             </span>
           </li>
 
-          {/* PROFILE DROPDOWN */}
           <li className="nav-item dropdown user-menu">
-            <button
-              className="nav-link dropdown-toggle d-flex align-items-center gap-2 border-0 bg-transparent"
+            <a
+              href="#"
+              className="nav-link dropdown-toggle"
               data-bs-toggle="dropdown"
-              type="button"
             >
-              <span
-                className="rounded-circle bg-white text-success d-flex align-items-center justify-content-center"
-                style={{ width: 35, height: 35 }}
-              >
-                <i className="bi bi-person-fill" />
-              </span>
-
               <span className="d-none d-md-inline">{user.nama_lengkap}</span>
-            </button>
+            </a>
 
             <ul className="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-              <li className="user-header bg-success">
+              <li className="user-header text-bg-primary">
                 <div
-                  className="rounded-circle bg-white text-success d-flex align-items-center justify-content-center mx-auto mb-2"
-                  style={{ width: 65, height: 65 }}
+                  className="rounded-circle bg-white text-primary d-flex align-items-center justify-content-center mx-auto mb-2"
+                  style={{ width: 80, height: 80 }}
                 >
                   <i className="bi bi-person-fill fs-1" />
                 </div>
-
                 <p>
                   {user.nama_lengkap}
                   <small>
@@ -84,16 +73,11 @@ export default function Topbar({ user }: TopbarProps) {
                   }
                   className="btn btn-default btn-flat"
                 >
-                  <i className="bi bi-person me-1" />
                   Profil
                 </Link>
 
-                <form action={logoutAction}>
-                  <button
-                    type="submit"
-                    className="btn btn-default btn-flat float-end"
-                  >
-                    <i className="bi bi-box-arrow-right me-1" />
+                <form action={logoutAction} className="float-end">
+                  <button type="submit" className="btn btn-default btn-flat">
                     Logout
                   </button>
                 </form>

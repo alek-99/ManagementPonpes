@@ -19,30 +19,27 @@ export default function MainLayout({ user, children }: MainLayoutProps) {
     user.peran === "admin"
       ? "Administrator"
       : user.peran === "pimpinan"
-      ? "Panel Pimpinan"
-      : "Panel Santri";
+        ? "Panel Pimpinan"
+        : "Panel Santri";
 
   return (
     <div className="app-wrapper">
       <BodyLayoutClasses />
       <AdminLTEClient />
 
-      {/* SIDEBAR (fixed, scroll sendiri) */}
+      <Topbar user={user} />
       <Sidebar user={user} />
 
-      {/* HEADER (sticky) */}
-      <Topbar user={user} />
-
-      {/* MAIN CONTENT */}
-      <main className="app-main ponpes-main">
-        {/* CONTENT HEADER (di atas latar hijau) */}
+      <main className="app-main">
+        {/* CONTENT HEADER */}
         <div className="app-content-header">
           <div className="container-fluid">
-            <div className="row align-items-center">
+            <div className="row">
               <div className="col-sm-6">
-                <h3 className="mb-0 fw-semibold">{title}</h3>
+                <h3 className="mb-0 d-inline-block bg-primary text-white rounded-pill px-2 py-1 fs-6 fw-bold">
+                  {title}
+                </h3>
               </div>
-
               <div className="col-sm-6">
                 <div className="float-sm-end">
                   <Breadcrumb />

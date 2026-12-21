@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -16,108 +15,72 @@ export default function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname();
   const nav = navigation[user.peran];
 
-  const isActive = (href: string) => {
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
-
-  const linkClass = (href: string) =>
-    `nav-link ponpes-link d-flex align-items-center ${
-      isActive(href) ? "active" : ""
-    }`;
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(href + "/");
 
   return (
     <aside
-      className="app-sidebar ponpes-sidebar shadow-sm"
-      data-bs-theme="light"
+      className="app-sidebar bg-body-secondary"
+      data-bs-theme="dark"
     >
       {/* BRAND */}
-      <div className="sidebar-brand ponpes-brand">
-        <Link
-          href={nav.dashboard}
-          className="brand-link text-decoration-none d-flex align-items-center"
-        >
+      <div className="sidebar-brand">
+        <Link href={nav.dashboard} className="brand-link">
           <Image
             src="/logo.png"
             alt="Logo Pondok Pesantren"
-            width={42}
-            height={42}
+            width={33}
+            height={33}
             priority
+            className="brand-image rounded-full opacity-75 shadow"
             style={{ objectFit: "contain" }}
           />
-
-          <span className="brand-text fw-bold ms-2 ponpes-brand-text">
-            PONPES
-          </span>
+          <span className="brand-text fw-light">PP ARBAIN</span>
         </Link>
       </div>
 
-      {/* SIDEBAR CONTENT */}
+      {/* MENU */}
       <div className="sidebar-wrapper">
-
-        {/* USER PROFILE */}
-        <div className="ponpes-user-panel d-flex align-items-center">
-          <div className="ponpes-user-avatar d-flex justify-content-center align-items-center">
-            <i className="bi bi-person-fill fs-5" />
-          </div>
-
-          <div className="ms-2" style={{ minWidth: 0 }}>
-            <span className="d-block fw-semibold ponpes-user-name text-truncate">
-              {user.nama_lengkap}
-            </span>
-
-            <small className="text-uppercase ponpes-user-role">
-              {user.peran}
-            </small>
-          </div>
-        </div>
-
-        {/* NAVIGATION */}
-        <nav className="px-1 mt-2">
-          <ul className="nav nav-pills sidebar-menu flex-column">
-
+        <nav className="mt-2">
+          <ul
+            className="nav sidebar-menu flex-column"
+            data-lte-toggle="treeview"
+            role="menu"
+            data-accordion="false"
+          >
             {/* DASHBOARD */}
             <li className="nav-item">
               <Link
                 href={nav.dashboard}
-                className={linkClass(nav.dashboard)}
-                aria-current={
-                  pathname === nav.dashboard ? "page" : undefined
-                }
+                className={`nav-link ${
+                  pathname === nav.dashboard ? "active" : ""
+                }`}
               >
-                <i className="nav-icon bi bi-speedometer2" />
-                <p className="mb-0">{nav.dashboardTitle}</p>
+                <i className="nav-icon bi bi-speedometer" />
+                <p>{nav.dashboardTitle}</p>
               </Link>
             </li>
 
-            {/* GROUP MENU */}
+            {/* MENU BERDASARKAN ROLE */}
             {nav.groups.map((group) => (
               <React.Fragment key={group.title}>
+                <li className="nav-header">{group.title}</li>
 
-                <li className="nav-header ponpes-nav-header">
-                  {group.title}
-                </li>
-
-                {group.items.map((item) => {
-                  const active = isActive(item.href);
-
-                  return (
-                    <li className="nav-item" key={item.href}>
-                      <Link
-                        href={item.href}
-                        className={linkClass(item.href)}
-                        aria-current={active ? "page" : undefined}
-                      >
-                        <i className={`nav-icon bi ${item.icon}`} />
-
-                        <p className="mb-0">{item.label}</p>
-                      </Link>
-                    </li>
-                  );
-                })}
-
+                {group.items.map((item) => (
+                  <li className="nav-item" key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={`nav-link ${
+                        isActive(item.href) ? "active" : ""
+                      }`}
+                    >
+                      <i className={`nav-icon bi ${item.icon}`} />
+                      <p>{item.label}</p>
+                    </Link>
+                  </li>
+                ))}
               </React.Fragment>
             ))}
-
           </ul>
         </nav>
       </div>
