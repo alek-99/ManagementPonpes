@@ -75,7 +75,7 @@ export default async function LaporanAdminPage({
                 Terapkan
               </button>
               <a
-                href="/admin/keuangan/laporan"
+                href="/admin/laporan"
                 className="btn btn-outline-secondary"
               >
                 Reset

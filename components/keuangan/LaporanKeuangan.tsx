@@ -2,13 +2,14 @@
 "use client";
 
 import { useState } from "react";
+import { exportWorkbookXlsx } from "@/lib/keuangan/export-excel";
 
 interface Props {
   data: {
-    ringkasan: Record<string, any>;
-    perMetode: Record<string, any>[];
-    perBulan: Record<string, any>[];
-    perJenis: Record<string, any>[];
+    ringkasan: Record<string, string | number | null | undefined>;
+    perMetode: Record<string, string | number | null | undefined>[];
+    perBulan: Record<string, string | number | null | undefined>[];
+    perJenis: Record<string, string | number | null | undefined>[];
   };
 }
 
@@ -23,6 +24,50 @@ function rupiah(value: number | string) {
 export default function LaporanKeuangan({ data }: Props) {
   const [jenis, setJenis] = useState("metode");
 
+  function handleExportExcel() {
+    exportWorkbookXlsx("laporan-pembayaran.xlsx", [
+      {
+        name: "Ringkasan",
+        headers: ["Keterangan", "Nilai"],
+        rows: [
+          ["Total Penerimaan", Number(data.ringkasan.total_penerimaan ?? 0)],
+          ["Total Biaya Admin", Number(data.ringkasan.total_biaya_admin ?? 0)],
+          ["Jumlah Transaksi", Number(data.ringkasan.jumlah_transaksi ?? 0)],
+          ["Santri Membayar (Unik)", Number(data.ringkasan.jumlah_santri ?? 0)],
+        ],
+      },
+      {
+        name: "Per Metode",
+        headers: ["Metode", "Jumlah Transaksi", "Penerimaan", "Biaya Admin"],
+        rows: data.perMetode.map((m) => [
+          String(m.metode ?? "").replaceAll("_", " "),
+          Number(m.jumlah_transaksi ?? 0),
+          Number(m.total_bayar ?? 0),
+          Number(m.biaya_admin ?? 0),
+        ]),
+      },
+      {
+        name: "Per Bulan",
+        headers: ["Periode", "Jumlah Transaksi", "Penerimaan", "Biaya Admin"],
+        rows: data.perBulan.map((b) => [
+          b.bulan,
+          Number(b.jumlah_transaksi ?? 0),
+          Number(b.total_bayar ?? 0),
+          Number(b.biaya_admin ?? 0),
+        ]),
+      },
+      {
+        name: "Per Jenis Pembayaran",
+        headers: ["Jenis Pembayaran", "Jumlah Transaksi", "Total Pembayaran"],
+        rows: data.perJenis.map((j) => [
+          j.nama_pembayaran,
+          Number(j.jumlah_transaksi ?? 0),
+          Number(j.total_bayar ?? 0),
+        ]),
+      },
+    ]);
+  }
+
   return (
     <div className="card border-0 shadow-sm">
       <div className="card-header bg-white py-3">
@@ -34,13 +79,24 @@ export default function LaporanKeuangan({ data }: Props) {
             </small>
           </div>
 
-          <button
-            className="btn btn-outline-primary btn-sm"
-            onClick={() => window.print()}
-          >
-            <i className="bi bi-printer me-1" />
-            Cetak Laporan
-          </button>
+          <div className="d-flex gap-2">
+            <button
+              type="button"
+              className="btn btn-outline-success btn-sm"
+              onClick={handleExportExcel}
+            >
+              <i className="bi bi-file-earmark-excel me-1" />
+              Unduh Excel
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-primary btn-sm"
+              onClick={() => window.print()}
+            >
+              <i className="bi bi-printer me-1" />
+              Cetak Laporan
+            </button>
+          </div>
         </div>
       </div>
 
@@ -102,39 +158,39 @@ export default function LaporanKeuangan({ data }: Props) {
           <tbody>
             {jenis === "metode" &&
               data.perMetode.map((item) => (
-                <tr key={item.metode}>
+                <tr key={String(item.metode ?? "")}>
                   <td className="ps-3 fw-semibold">
-                    {item.metode.replaceAll("_", " ")}
+                    {String(item.metode ?? "").replaceAll("_", " ")}
                   </td>
                   <td>{item.jumlah_transaksi}</td>
                   <td className="text-success fw-semibold">
-                    {rupiah(item.total_bayar)}
+                    {rupiah(item.total_bayar ?? 0)}
                   </td>
-                  <td>{rupiah(item.biaya_admin)}</td>
+                  <td>{rupiah(item.biaya_admin ?? 0)}</td>
                 </tr>
               ))}
 
             {jenis === "bulan" &&
               data.perBulan.map((item) => (
-                <tr key={item.bulan}>
+                <tr key={String(item.bulan ?? "")}>
                   <td className="ps-3 fw-semibold">{item.bulan}</td>
                   <td>{item.jumlah_transaksi}</td>
                   <td className="text-success fw-semibold">
-                    {rupiah(item.total_bayar)}
+                    {rupiah(item.total_bayar ?? 0)}
                   </td>
-                  <td>{rupiah(item.biaya_admin)}</td>
+                  <td>{rupiah(item.biaya_admin ?? 0)}</td>
                 </tr>
               ))}
 
             {jenis === "jenis" &&
               data.perJenis.map((item) => (
-                <tr key={item.jenis_pembayaran_id}>
+                <tr key={String(item.jenis_pembayaran_id ?? "")}>
                   <td className="ps-3 fw-semibold">
                     {item.nama_pembayaran}
                   </td>
                   <td>{item.jumlah_transaksi}</td>
                   <td className="text-success fw-semibold">
-                    {rupiah(item.total_bayar)}
+                    {rupiah(item.total_bayar ?? 0)}
                   </td>
                 </tr>
               ))}
