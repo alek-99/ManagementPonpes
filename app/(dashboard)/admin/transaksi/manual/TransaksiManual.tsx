@@ -16,7 +16,6 @@ interface Santri {
   nis: string;
   nama_lengkap: string;
 }
-
 interface Tagihan {
   id: number;
   nomor_tagihan: string;
@@ -24,7 +23,7 @@ interface Tagihan {
   periode: string;
   periode_bulan: number | null;
   periode_tahun: number | null;
-  jatuh_tempo: string | null;
+  jatuh_tempo: string | Date | null;
   total_tagihan: number;
   total_dibayar: number;
   sisa_tagihan: number;
@@ -47,18 +46,85 @@ const formatRupiah = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-const formatTanggal = (value: string | null) => {
+const formatTanggal = (value: string | Date | null | undefined) => {
   if (!value) return "-";
 
-  const date = new Date(`${value.slice(0, 10)}T00:00:00`);
+  try {
+    // Jika berupa Date
+    if (value instanceof Date) {
+      if (Number.isNaN(value.getTime())) return "-";
 
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  }).format(date);
+      return new Intl.DateTimeFormat("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      }).format(value);
+    }
+
+    const tanggal = String(value).trim();
+
+    // Validasi nilai kosong dan tanggal default MySQL
+    if (
+      !tanggal ||
+      tanggal === "0000-00-00" ||
+      tanggal.startsWith("0000-00-00") ||
+      tanggal === "Invalid Date"
+    ) {
+      return "-";
+    }
+
+    // Ambil bagian tanggal YYYY-MM-DD
+    const match = tanggal.match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+    if (match) {
+      const tahun = Number(match[1]);
+      const bulan = Number(match[2]);
+      const hari = Number(match[3]);
+
+      // Validasi komponen tanggal
+      if (
+        tahun < 1000 ||
+        bulan < 1 ||
+        bulan > 12 ||
+        hari < 1 ||
+        hari > 31
+      ) {
+        return "-";
+      }
+
+      // Validasi tanggal sebenarnya
+      const date = new Date(tahun, bulan - 1, hari);
+
+      if (
+        date.getFullYear() !== tahun ||
+        date.getMonth() !== bulan - 1 ||
+        date.getDate() !== hari
+      ) {
+        return "-";
+      }
+
+      return new Intl.DateTimeFormat("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      }).format(date);
+    }
+
+    // Fallback untuk format tanggal lainnya
+    const date = new Date(tanggal);
+
+    if (Number.isNaN(date.getTime())) return "-";
+
+    return new Intl.DateTimeFormat("id-ID", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    }).format(date);
+
+  } catch {
+    return "-";
+  }
 };
-
 export default function TransaksiManualClient({
   santri,
 }: Props) {
