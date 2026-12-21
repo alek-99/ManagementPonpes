@@ -32,7 +32,7 @@ export default function Sidebar({ user }: SidebarProps) {
             width={33}
             height={33}
             priority
-            className="brand-image rounded-full opacity-75 shadow"
+            className="rounded brand-image rounded-full opacity-75 shadow"
             style={{ objectFit: "contain" }}
           />
           <span className="brand-text fw-light">PP ARBAIN</span>
