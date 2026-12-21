@@ -1,6 +1,6 @@
 import { requireAuth } from "@/lib/auth";
 import MainLayout from "@/components/layout/MainLauout";
-
+export const instant = false;
 export default async function DashboardLayout({
   children,
 }: Readonly<{

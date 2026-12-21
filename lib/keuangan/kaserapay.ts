@@ -1,151 +1,184 @@
+
 import "server-only";
 
-export type KaseraPayInput = {
-    amount: number;
-    description?: string;
-    external_id?: string;
-    merchant_ref?: string;
+import { createHmac, timingSafeEqual } from "node:crypto";
 
-    customer?: {
-        name?: string;
-        email?: string;
-        phone?: string;
-    };
-
-    order_items?: {
-        name: string;
-        price: number;
-        quantity: number;
-    }[];
-
-    return_url?: string;
-    payment_methods?: string[];
-    expires_in_minutes?: number;
-
-    // Dibutuhkan untuk transaksi di atas Rp1.000.000
-    delivery_date?: string;
-    delivery_terms_shown?: boolean;
-};
-
-export type KaseraPayTransaction = {
-    id: string;
-    status:
-        | "pending"
-        | "succeeded"
-        | "expired"
-        | "canceled"
-        | "failed";
-
-    amount: number;
-    fee: number;
-    net: number;
-    checkout_url: string;
-    expires_at: string;
-};
-
-const BASE_URL = (
-    process.env.KASERA_PAY_BASE_URL || "https://pay.kasera.id"
-).replace(/\/+$/, "");
-
-function getApiKey(): string {
-    const key = process.env.KASERA_PAY_KEY;
-
-    if (!key) {
-        throw new Error("KASERA_PAY_KEY belum dikonfigurasi.");
-    }
-
-    return key;
+interface KaseraPayResponse {
+  id: string;
+  status: string;
+  checkout_url?: string;
+  payment?: {
+    qr_string?: string;
+    channel?: string;
+    va_number?: string;
+  };
+  amount: number;
+  fee?: number;
+  net?: number;
+  expires_at?: string;
 }
 
-async function parseResponse(
-    response: Response,
-): Promise<Record<string, unknown>> {
-    const text = await response.text();
+function getConfig() {
+  const baseUrl = process.env.KASERA_PAY_BASE_URL;
+  const apiKey = process.env.KASERA_PAY_KEY;
 
-    try {
-        return JSON.parse(text) as Record<string, unknown>;
-    } catch {
-        throw new Error(
-            `Respons Kasera Pay bukan JSON. HTTP ${response.status}`,
-        );
-    }
+  if (!baseUrl || !apiKey) {
+    throw new Error("Konfigurasi KaseraPay belum lengkap.");
+  }
+
+  return {
+    baseUrl: baseUrl.replace(/\/+$/, ""),
+    apiKey,
+  };
 }
 
-export async function createKaseraTransaction(
-    input: KaseraPayInput,
-    idempotencyKey: string,
-): Promise<KaseraPayTransaction> {
-    if (!Number.isSafeInteger(input.amount) || input.amount <= 0) {
-        throw new Error("Nominal pembayaran tidak valid.");
-    }
+async function kaseraRequest<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const { baseUrl, apiKey } = getConfig();
 
-    if (!idempotencyKey.trim()) {
-        throw new Error("Idempotency key wajib diisi.");
-    }
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...options,
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+    signal: AbortSignal.timeout(20000),
+  });
 
-    const response = await fetch(`${BASE_URL}/v1/transactions`, {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${getApiKey()}`,
-            "Content-Type": "application/json",
-            "Idempotency-Key": idempotencyKey,
-        },
-        body: JSON.stringify(input),
-        cache: "no-store",
-        signal: AbortSignal.timeout(20000),
-    });
+  const text = await response.text();
 
-    const body = await parseResponse(response);
+  let data: unknown;
 
-    if (!response.ok) {
-        const error = body.error as
-            | { code?: string; message?: string }
-            | undefined;
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error("Respons KaseraPay bukan JSON yang valid.");
+  }
 
-        throw new Error(
-            `Kasera Pay ${response.status}: ${
-                error?.code || error?.message || "request_failed"
-            }`,
-        );
-    }
+  if (!response.ok) {
+    const message =
+      typeof data === "object" &&
+      data !== null &&
+      "message" in data &&
+      typeof data.message === "string"
+        ? data.message
+        : "Permintaan KaseraPay gagal.";
 
-    // Dokumentasi API mengembalikan objek transaksi pada body.
-    // Validasi dilakukan agar respons yang tidak lengkap tidak disimpan.
-    if (
-        typeof body.id !== "string" ||
-        typeof body.checkout_url !== "string" ||
-        typeof body.status !== "string"
-    ) {
-        throw new Error("Format respons transaksi Kasera Pay tidak valid.");
-    }
+    throw new Error(message);
+  }
 
-    return body as unknown as KaseraPayTransaction;
+  return data as T;
 }
 
-export async function getKaseraTransaction(
-    id: string,
-): Promise<KaseraPayTransaction> {
-    if (!id.trim()) {
-        throw new Error("ID transaksi Kasera Pay kosong.");
-    }
+export async function buatPembayaranKaseraPay(data: {
+  kode: string;
+  total: number;
+  namaSantri: string;
+  email?: string | null;
+  nomorHp?: string | null;
+  deskripsi: string;
+}) {
+  const appUrl = process.env.APP_URL;
 
-    const response = await fetch(
-        `${BASE_URL}/v1/transactions/${encodeURIComponent(id)}`,
-        {
-            method: "GET",
-            headers: {
-                Authorization: `Bearer ${getApiKey()}`,
-            },
-            cache: "no-store",
-            signal: AbortSignal.timeout(15000),
-        },
+  if (!appUrl) {
+    throw new Error("APP_URL belum dikonfigurasi.");
+  }
+
+  const expires = Number(
+    process.env.KASERA_PAY_EXPIRES_MINUTES || 30
+  );
+
+  const paymentMethods = (
+    process.env.KASERA_PAY_PAYMENT_METHODS || "qris"
+  )
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (!paymentMethods.length) {
+    throw new Error("Metode pembayaran KaseraPay belum diatur.");
+  }
+
+  const payload = {
+    amount: data.total,
+    description: data.deskripsi,
+    external_id: data.kode,
+    customer: {
+      name: data.namaSantri,
+      ...(data.email ? { email: data.email } : {}),
+      ...(data.nomorHp ? { phone: data.nomorHp } : {}),
+    },
+    return_url: `${appUrl.replace(/\/+$/, "")}/santri/pembayaran`,
+    payment_methods: paymentMethods,
+    expires_in_minutes: expires,
+  };
+
+  return kaseraRequest<KaseraPayResponse>(
+    "/v1/transactions",
+    {
+      method: "POST",
+      headers: {
+        "Idempotency-Key": data.kode,
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function ambilStatusKaseraPay(id: string) {
+  return kaseraRequest<KaseraPayResponse>(
+    `/v1/transactions/${encodeURIComponent(id)}`,
+    {
+      method: "GET",
+    }
+  );
+}
+
+export function verifikasiSignatureKaseraPay(
+  rawBody: string,
+  signature: string | null
+): boolean {
+  const secret = process.env.KASERA_PAY_WEBHOOK_SECRET;
+
+  if (!secret || !signature) return false;
+
+  const fields = signature.split(",");
+
+  const timestampPart = fields.find(
+    (part) => part.trim().startsWith("t=")
+  );
+
+  const signatures = fields
+    .filter((part) => part.trim().startsWith("v1="))
+    .map((part) => part.trim().slice(3))
+    .filter((part) => /^[a-fA-F0-9]{64}$/.test(part));
+
+  if (!timestampPart || !signatures.length) return false;
+
+  const timestamp = Number(timestampPart.trim().slice(2));
+
+  if (
+    !Number.isSafeInteger(timestamp) ||
+    Math.abs(Date.now() / 1000 - timestamp) > 300
+  ) {
+    return false;
+  }
+
+  const expected = createHmac("sha256", secret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest();
+
+  return signatures.some((signatureValue) => {
+    const received = Buffer.from(signatureValue, "hex");
+
+    return (
+      received.length === expected.length &&
+      timingSafeEqual(received, expected)
     );
-
-    const body = await parseResponse(response);
-
-    if (!response.ok) {
-        throw new Error(`Gagal membaca transaksi Kasera Pay: HTTP ${response.status}`);
-    }
-
-    return body as unknown as KaseraPayTransaction;
+  });
 }

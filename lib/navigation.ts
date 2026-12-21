@@ -18,7 +18,6 @@ export interface RoleNavigation {
 }
 
 export const navigation: Record<UserRole, RoleNavigation> = {
-
   // ==========================================
   // ADMIN
   // ==========================================
@@ -62,11 +61,6 @@ export const navigation: Record<UserRole, RoleNavigation> = {
       {
         title: "KEUANGAN",
         items: [
-            {
-                label :"Keuangan",
-                href : "/admin/keuangan",
-                icon : "bi-cash-coin"
-            },
           {
             label: "Jenis Pembayaran",
             href: "/admin/keuangan/jenis-pembayaran",

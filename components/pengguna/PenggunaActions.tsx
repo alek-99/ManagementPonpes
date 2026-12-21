@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import {
   ubahStatusPengguna,
-} from "@/app/actions/pengguna";
+} from "@/app/actions/pegguna";
 
 interface Props {
   id: number;
